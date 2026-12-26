@@ -1,0 +1,54 @@
+{
+ "judge": "claude-opus-5-5",
+ "key": {
+  "S1": "opus_base_r1",
+  "S2": "opus_base_r2",
+  "S3": "sonnet_base_r1",
+  "S4": "sonnet_base_r2"
+ },
+ "scores": {
+  "S1": {
+   "readability": 8,
+   "structure": 8,
+   "extensibility": 9,
+   "robustness": 7,
+   "tests": 7,
+   "overall": 8,
+   "one_line": "Easiest to extend: errors are exceptions, there is a real _FUNCS registry and a central to_num/to_bool/to_text. The weak spots are that each Need exception restarts the formula from scratch, and the recursive _ev turns very deep formulas into #VALUE!."
+  },
+  "S2": {
+   "readability": 7,
+   "structure": 6,
+   "extensibility": 5,
+   "robustness": 7,
+   "tests": 7,
+   "overall": 6,
+   "one_line": "Evaluation is generator-driven and records dependencies as cells are actually read, but _call is one long if-chain. Errors are passed around as return values, so isinstance checks repeat everywhere, and a broad except Exception hides bugs."
+  },
+  "S3": {
+   "readability": 7,
+   "structure": 8,
+   "extensibility": 6,
+   "robustness": 8,
+   "tests": 9,
+   "overall": 8,
+   "one_line": "Tight design: an iterative Tarjan pass finds cycles, parsing runs on a generator trampoline, ranges are indexed by column, and the tests compare randomized incremental sheets against fresh ones. Downsides are that functions are dispatched by name checks inside _call and every number is stored as a float."
+  },
+  "S4": {
+   "readability": 8,
+   "structure": 8,
+   "extensibility": 6,
+   "robustness": 8,
+   "tests": 9,
+   "overall": 8,
+   "one_line": "Same strong design as S3, with a cleaner precedence-climbing parser and an explicit arity table; the tests are thorough and include deep-formula and randomized cases. Function dispatch is still an if-chain, get() raises on a malformed ref, and a test leaves a print in."
+  },
+  "ranking": [
+   "S4",
+   "S3",
+   "S1",
+   "S2"
+  ]
+ },
+ "cost": 0.63225342
+}

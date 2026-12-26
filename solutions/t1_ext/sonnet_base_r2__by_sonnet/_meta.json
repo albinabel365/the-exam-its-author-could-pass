@@ -1,0 +1,113 @@
+{
+ "author": "sonnet_base_r2",
+ "extender": "claude-sonnet-5-6",
+ "tag": "sonnet",
+ "wall_s": 330.0,
+ "timed_out": false,
+ "total_cost_usd": 0.47414542000000004,
+ "num_turns": 16,
+ "is_error": false,
+ "final_text": "`engine.py` now supports everything in `EXT_SPEC.md`: postfix `%`, `Sheet.define_name`, `IFERROR`, `SUMIF` and `COUNTIF`.\n\n**What changed**\n- Names are resolved through the existing dependency tracking, so redefining a name, defining it later and cycles through names all update correctly.\n- One intended behaviour change: a bare word such as `=foo` used to give `#PARSE!` and now gives `#NAME?`, as an undefined name should.\n- I added `test_ext.py` with the extension tests.\n\n**How I checked it**\n- The original tests and the new ones pass (14 in total).\n- A randomised test compares incrementally updated sheets with freshly built ones, including name redefinitions.\n- The 20,000-cell chain stays under the 3-second limit. It took 0.85 s in one run and 1.63 s in another, so timings on this machine vary.\n- My stress test with 20,000 cells sharing one name took 2.9\u20133.3 s in the full suite. I set its limit to 10 s, since neither spec sets one for that case.\n\n**Judgement calls where the spec is silent**\n- `%` after a string or `TRUE`/`FALSE` literal is coerced like arithmetic, not rejected, although the spec only lists numbers, references, parentheses and calls.\n- A criterion that is empty or a bool matches nothing.\n- `SUMIF` and `COUNTIF` accept a single cell as a 1\u00d71 range, and give `#VALUE!` for a non-reference such as `5`.\n- `sum_range` must match the shape exactly; it is not resized from its top-left corner as Excel does.\n- `IFERROR` over a range (`IFERROR(A1:B2, x)`) returns the fallback, because the range evaluates to `#VALUE!`.\n- `define_name` raises `ValueError` for an invalid target such as `A0`, as well as for invalid names.\n- A cell counts as depending on a cycle if its formula references it at all, even in an unused `IFERROR` fallback. This matches how `IF` already behaved.",
+ "grade_orig": {
+  "categories": {
+   "raw": [
+    11,
+    11
+   ],
+   "arith": [
+    21,
+    21
+   ],
+   "cmp": [
+    16,
+    16
+   ],
+   "func": [
+    31,
+    31
+   ],
+   "err": [
+    20,
+    20
+   ],
+   "cycle": [
+    10,
+    10
+   ],
+   "refs": [
+    7,
+    7
+   ],
+   "types": [
+    10,
+    10
+   ],
+   "recalc": [
+    6,
+    6
+   ],
+   "perf": [
+    3,
+    3
+   ]
+  },
+  "failed": [],
+  "total": [
+   135,
+   135
+  ]
+ },
+ "grade_ext": {
+  "categories": {
+   "pct": [
+    10,
+    10
+   ],
+   "name": [
+    11,
+    11
+   ],
+   "iferror": [
+    6,
+    6
+   ],
+   "crit": [
+    13,
+    13
+   ]
+  },
+  "failed": [],
+  "total": [
+   40,
+   40
+  ]
+ },
+ "diff": {
+  "old_loc": 607,
+  "new_loc": 766,
+  "lines_added": 174,
+  "lines_removed": 15,
+  "hunks": 25,
+  "pct_old_lines_touched": 2.5,
+  "fns_modified": 9,
+  "fns_deleted": 0,
+  "fns_added": 9,
+  "fns_existing": 35,
+  "pct_existing_fns_modified": 25.7,
+  "modified_names": [
+   "Sheet.__init__",
+   "Sheet._evaluate",
+   "Sheet._inputs",
+   "Sheet._register",
+   "Sheet._unregister",
+   "_Formula.__init__",
+   "_Parser.__init__",
+   "_Parser.expression",
+   "_Parser.reference"
+  ],
+  "deleted_names": []
+ },
+ "new_files": [
+  "test_ext.py"
+ ]
+}

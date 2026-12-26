@@ -1,0 +1,113 @@
+{
+ "author": "opus_base_r2",
+ "extender": "claude-opus-5-5",
+ "tag": "opus",
+ "wall_s": 332.2,
+ "timed_out": false,
+ "total_cost_usd": 0.87306932,
+ "num_turns": 24,
+ "is_error": false,
+ "final_text": "I extended `engine.py` to cover everything in EXT_SPEC.md. The original tests in `test_engine.py` still pass, and so do my new tests for the extension.\n\n**What changed in `engine.py`**\n- **Percent (`%`)**: a new postfix operator that binds tighter than unary minus and `^`, and can be repeated (`5%%`). It converts its operand the same way arithmetic does and passes errors through. For decimals it divides the number's shortest written form by 100, so `5%%` gives exactly `0.0005`, without float rounding noise.\n- **Named ranges**: new `Sheet.define_name(name, target)`. It raises `ValueError` for an invalid name, for a name that looks like a cell reference, for `TRUE`/`FALSE`, and for a target that isn't a cell or range. In formulas a name works exactly like its target. Each name is tracked as a dependency, so redefining it updates every cell that uses it. A cell that uses an undefined name shows `#NAME?` and recovers once the name is defined. Cycles through names show `#CYCLE!`.\n- **`IFERROR`**: the fallback is only evaluated when the first argument is an error. Cells involved in a cycle still show `#CYCLE!`.\n- **`SUMIF` / `COUNTIF`**: they follow the criterion rules in the spec. A sum range of a different shape gives `#VALUE!`. Error cells in the summed range only matter if they would actually be summed.\n\n**How I checked it**\n- I added `test_ext.py` with about 60 cases covering all three features, including updates after a name is redefined, recovery from undefined names and cycles, error order, and wrong argument counts.\n- The 20,000-cell chain still runs in about 0.6 seconds. The original file is backed up at `<home>\\AppData\\Local\\Temp\\claude\\a3d2281cf32cd5f7\\0ab3079d-2e41-411b-8c3a-1069297866dc\\scratchpad\\engine_orig.py`.\n\n**What I'm unsure about** (the spec doesn't cover these, so I made a call):\n- **Single cell as a range**: `SUMIF`/`COUNTIF` accept one cell (or a single-cell name) as the range. A literal value there gives `#VALUE!`.\n- **Odd criteria**: a TRUE/FALSE criterion matches nothing. A criterion pointing at an empty cell is treated as `\"=\"` with empty text, which also matches nothing.\n- **Error order in `SUMIF`**: an error in the criterion is reported before a shape mismatch.\n- **Invalid targets**: `define_name(\"n\", \"A0\")` is accepted, and using the name gives `#REF!`, the same as writing `A0` in a formula. It does not raise `ValueError`.\n- **Text that looks like a number**: a text cell such as `\"5\"` (from `=\"5\"`) counts as text in criteria, so `5` and `\"5\"` don't match it.\n- **No wildcards**: `*` and `?` in criteria are matched literally, because the spec doesn't mention wildcards.",
+ "grade_orig": {
+  "categories": {
+   "raw": [
+    11,
+    11
+   ],
+   "arith": [
+    21,
+    21
+   ],
+   "cmp": [
+    16,
+    16
+   ],
+   "func": [
+    31,
+    31
+   ],
+   "err": [
+    20,
+    20
+   ],
+   "cycle": [
+    10,
+    10
+   ],
+   "refs": [
+    7,
+    7
+   ],
+   "types": [
+    10,
+    10
+   ],
+   "recalc": [
+    6,
+    6
+   ],
+   "perf": [
+    3,
+    3
+   ]
+  },
+  "failed": [],
+  "total": [
+   135,
+   135
+  ]
+ },
+ "grade_ext": {
+  "categories": {
+   "pct": [
+    10,
+    10
+   ],
+   "name": [
+    11,
+    11
+   ],
+   "iferror": [
+    6,
+    6
+   ],
+   "crit": [
+    13,
+    13
+   ]
+  },
+  "failed": [],
+  "total": [
+   40,
+   40
+  ]
+ },
+ "diff": {
+  "old_loc": 795,
+  "new_loc": 991,
+  "lines_added": 200,
+  "lines_removed": 4,
+  "hunks": 12,
+  "pct_old_lines_touched": 0.5,
+  "fns_modified": 9,
+  "fns_deleted": 0,
+  "fns_added": 7,
+  "fns_existing": 46,
+  "pct_existing_fns_modified": 19.6,
+  "modified_names": [
+   "Sheet.__init__",
+   "Sheet._call",
+   "Sheet._collect",
+   "Sheet._compute",
+   "Sheet._ev",
+   "Sheet._single",
+   "_Parser.primary",
+   "_Parser.unary",
+   "_tokenize"
+  ],
+  "deleted_names": []
+ },
+ "new_files": [
+  "test_ext.py"
+ ]
+}

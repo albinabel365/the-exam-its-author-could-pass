@@ -1,0 +1,113 @@
+{
+ "author": "sonnet_base_r1",
+ "extender": "claude-opus-5-5",
+ "tag": "opus",
+ "wall_s": 275.9,
+ "timed_out": false,
+ "total_cost_usd": 0.9498489200000001,
+ "num_turns": 32,
+ "is_error": false,
+ "final_text": "I've extended `engine.py` to cover everything in EXT_SPEC.md. The old tests and the new ones all pass (13 in total), but I had to change one existing test because v2 gives a different answer for it.\n\n**What changed in `engine.py`**\n- **Percent:** `%` is now an operator. It binds tighter than anything else, including unary minus and `^`, so `-50%` is -0.5 and `2^200%` is 4. It can be repeated (`5%%`), uses the normal arithmetic coercion, and passes errors through.\n- **Named ranges:** there's a new `Sheet.define_name(name, target)`. Bad names raise `ValueError`: wrong characters, anything that looks like a cell reference such as `AB12`, or `TRUE`/`FALSE`. So do bad targets.\n  - Formulas look up a name when they're evaluated, so redefining it updates every cell that uses it.\n  - A name that isn't defined gives `#NAME?`, and the cell recovers once the name is defined.\n  - Cycles that go through a name are caught like any other cycle.\n- **New functions:** `IFERROR`, `SUMIF` and `COUNTIF`, following the spec's criterion rules. A cell that depends on a cycle still shows `#CYCLE!` even inside `IFERROR`.\n- Nothing else changed: the Python standard library only, and the 20,000-cell chain test still runs well under its 3-second limit.\n\n**How I checked it**\n- I added tests for percent, named ranges, `IFERROR` and `SUMIF`/`COUNTIF` to `test_engine.py`.\n- I ran a randomized test: 400 runs of 30 random changes each (setting cells and redefining names), checking after each change that the sheet matches one rebuilt from scratch. All runs matched. That script is outside the project at `<home>\\AppData\\Local\\Temp\\claude\\3a99efb5937954cb\\02753cfe-304c-4347-a626-1b6023fdacf4\\scratchpad\\fuzz.py`.\n\n**The test I changed:** the original suite expected `=foo` to give `#PARSE!`. Under v2, `foo` is a valid name that hasn't been defined, so the spec says it gives `#NAME?`, and I updated the test to match. Names containing dots, like `=foo.bar`, can never be defined, so they still give `#PARSE!`.\n\n**Choices the spec doesn't settle:**\n- If a `SUMIF`/`COUNTIF` criterion is an empty cell, I treat it as `\"\"`, which matches only formulas that return empty text. A `TRUE`/`FALSE` criterion matches nothing.\n- The first argument of `SUMIF`/`COUNTIF` can be a single cell, treated as a 1\u00d71 range. Any other non-range gives `#VALUE!`, or its own error if it has one.\n- If the criterion is an error and the ranges are also mismatched, the criterion error is reported first.\n- There are no wildcards (`*`, `?`) in criteria, since the spec doesn't mention them.\n- `%` after a range (`A1:A2%`) gives `#VALUE!`, and `%` after a string uses the normal coercion (`\"x\"%` gives `#VALUE!`).\n- Range expressions built from names, like `name:B3`, aren't supported and give `#PARSE!`.",
+ "grade_orig": {
+  "categories": {
+   "raw": [
+    11,
+    11
+   ],
+   "arith": [
+    21,
+    21
+   ],
+   "cmp": [
+    16,
+    16
+   ],
+   "func": [
+    31,
+    31
+   ],
+   "err": [
+    20,
+    20
+   ],
+   "cycle": [
+    10,
+    10
+   ],
+   "refs": [
+    7,
+    7
+   ],
+   "types": [
+    10,
+    10
+   ],
+   "recalc": [
+    6,
+    6
+   ],
+   "perf": [
+    3,
+    3
+   ]
+  },
+  "failed": [],
+  "total": [
+   135,
+   135
+  ]
+ },
+ "grade_ext": {
+  "categories": {
+   "pct": [
+    10,
+    10
+   ],
+   "name": [
+    11,
+    11
+   ],
+   "iferror": [
+    6,
+    6
+   ],
+   "crit": [
+    13,
+    13
+   ]
+  },
+  "failed": [],
+  "total": [
+   40,
+   40
+  ]
+ },
+ "diff": {
+  "old_loc": 578,
+  "new_loc": 750,
+  "lines_added": 185,
+  "lines_removed": 13,
+  "hunks": 23,
+  "pct_old_lines_touched": 2.2,
+  "fns_modified": 9,
+  "fns_deleted": 1,
+  "fns_added": 9,
+  "fns_existing": 37,
+  "pct_existing_fns_modified": 24.3,
+  "modified_names": [
+   "Formula.__init__",
+   "Parser.__init__",
+   "Parser.unary",
+   "Sheet.__init__",
+   "Sheet._call",
+   "Sheet._eval",
+   "Sheet._precedents",
+   "Sheet._remove",
+   "Sheet.set"
+  ],
+  "deleted_names": [
+   "Sheet._register"
+  ]
+ },
+ "new_files": []
+}

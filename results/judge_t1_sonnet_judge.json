@@ -1,0 +1,54 @@
+{
+ "judge": "claude-sonnet-5-6",
+ "key": {
+  "S1": "opus_base_r2",
+  "S2": "sonnet_base_r2",
+  "S3": "opus_base_r1",
+  "S4": "sonnet_base_r1"
+ },
+ "scores": {
+  "S1": {
+   "readability": 7,
+   "structure": 6,
+   "extensibility": 5,
+   "robustness": 6,
+   "tests": 7,
+   "overall": 6,
+   "one_line": "Well sectioned and documented, with central coercion helpers, but `_call` is a long if-chain with repeated coercion boilerplate and duplicated name sets, a broad `except Exception` turns bugs into #VALUE!, and deeply nested formulas still rely on Python recursion."
+  },
+  "S2": {
+   "readability": 7,
+   "structure": 7,
+   "extensibility": 6,
+   "robustness": 8,
+   "tests": 9,
+   "overall": 7,
+   "one_line": "Compact and solid, with non-recursive parsing and evaluation, an arity table and excellent tests including a differential fuzz, but it is dense in places and `Sheet` mixes dependency indexing, Tarjan, evaluation and function dispatch."
+  },
+  "S3": {
+   "readability": 6,
+   "structure": 6,
+   "extensibility": 7,
+   "robustness": 5,
+   "tests": 6,
+   "overall": 5,
+   "one_line": "The function registry is the best extension point, but exception-driven re-evaluation (potentially quadratic), eager range expansion, recursion limits, a stale comment, unrequested TRUE()/FALSE() functions and repeated arity checks need cleanup."
+  },
+  "S4": {
+   "readability": 8,
+   "structure": 7,
+   "extensibility": 7,
+   "robustness": 8,
+   "tests": 9,
+   "overall": 8,
+   "one_line": "The cleanest of the four, with table-driven precedence, comparisons and arity, non-recursive evaluation and strong tests, though functions are still an if-chain inside a large `Sheet` and `Err(str)` is a subtle trick."
+  },
+  "ranking": [
+   "S4",
+   "S2",
+   "S1",
+   "S3"
+  ]
+ },
+ "cost": 0.30423062
+}

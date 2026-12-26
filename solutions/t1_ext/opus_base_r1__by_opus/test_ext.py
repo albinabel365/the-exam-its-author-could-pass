@@ -1,0 +1,148 @@
+import unittest
+
+from engine import Sheet
+from test_engine import ev
+
+
+class Ext(unittest.TestCase):
+    def test_percent(self):
+        self.assertEqual(ev("=50%"), 0.5)
+        self.assertEqual(ev("=-50%"), -0.5)
+        self.assertEqual(ev("=2^200%"), 4)
+        self.assertIsInstance(ev("=2^200%"), int)
+        self.assertEqual(ev("=(1+1)%"), 0.02)
+        self.assertEqual(ev("=A1%", A1="25"), 0.25)
+        self.assertEqual(ev("=A1%", A1="x"), "#VALUE!")
+        self.assertEqual(ev("=A1%"), 0)
+        self.assertEqual(ev("=5%%"), 0.0005)
+        self.assertEqual(ev("=SUM(1,2)%"), 0.03)
+        self.assertEqual(ev("=(1/0)%"), "#DIV/0!")
+        self.assertEqual(ev("=10%*3"), ev("=0.1*3"))
+        self.assertEqual(ev("=%"), "#PARSE!")
+        self.assertEqual(ev("=5 %"), 0.05)
+        self.assertEqual(ev('="a"&50%'), "a0.5")
+
+    def test_names(self):
+        s = Sheet()
+        s.set("B2", "7")
+        s.set("A1", "1")
+        s.set("A2", "2")
+        s.define_name("rate", "$B$2")
+        s.define_name("Data", "A1:A3")
+        s.set("C1", "=RATE*2")
+        s.set("C2", "=SUM(data)")
+        s.set("C3", "=data")
+        s.set("C4", "=missing+1")
+        s.set("C5", "=rate%")
+        self.assertEqual(s.get("C1"), 14)
+        self.assertEqual(s.get("C2"), 3)
+        self.assertEqual(s.get("C3"), "#VALUE!")
+        self.assertEqual(s.get("C4"), "#NAME?")
+        self.assertEqual(s.get("C5"), 0.07)
+        s.define_name("MISSING", "B2")
+        self.assertEqual(s.get("C4"), 8)
+        s.define_name("rate", "A2")
+        self.assertEqual(s.get("C1"), 4)
+        s.set("A2", "5")
+        self.assertEqual(s.get("C1"), 10)
+        self.assertEqual(s.get("C2"), 6)
+        s.set("B2", "100")  # no longer referenced by rate
+        self.assertEqual(s.get("C1"), 10)
+        self.assertEqual(s.get("C4"), 101)
+        s.define_name("data", "A1:A2")
+        s.set("A3", "1000")
+        self.assertEqual(s.get("C2"), 6)
+        for bad in ("AB12", "true", "False", "1x", "a b", "", "x$1", "A0"):
+            with self.assertRaises(ValueError):
+                s.define_name(bad, "A1")
+        for bad in ("A0", "foo", "A1:B2:C3", ""):
+            with self.assertRaises(ValueError):
+                s.define_name("ok", bad)
+        s.define_name("_x1", "A1")
+        s.define_name("R2D2", "A1")
+        s.set("D1", "=_x1+r2d2")
+        self.assertEqual(s.get("D1"), 2)
+
+    def test_name_cycle(self):
+        s = Sheet()
+        s.define_name("me", "A1")
+        s.set("A1", "=me+1")
+        self.assertEqual(s.get("A1"), "#CYCLE!")
+        s.define_name("me", "B1")
+        self.assertEqual(s.get("A1"), 1)
+        s.define_name("rng", "A1:A3")
+        s.set("A2", "=SUM(rng)")
+        s.set("B2", "=A2")
+        self.assertEqual(s.get("A2"), "#CYCLE!")
+        self.assertEqual(s.get("B2"), "#CYCLE!")
+        s.define_name("rng", "A3:A4")
+        self.assertEqual(s.get("B2"), 0)
+
+    def test_iferror(self):
+        self.assertEqual(ev("=IFERROR(1/0, 5)"), 5)
+        self.assertEqual(ev("=IFERROR(3, 1/0)"), 3)
+        self.assertEqual(ev("=IFERROR(A0, \"x\")"), "x")
+        self.assertEqual(ev("=IFERROR(nope, 2)"), 2)
+        self.assertEqual(ev("=IFERROR(A1:A2, 2)"), 2)
+        self.assertEqual(ev("=IFERROR(1/0, 1/0)"), "#DIV/0!")
+        self.assertEqual(ev("=IFERROR(1)"), "#VALUE!")
+        self.assertEqual(ev("=IFERROR(A1, 1)"), 0)
+        s = Sheet()
+        s.set("A1", "=B1")
+        s.set("B1", "=A1")
+        s.set("C1", "=IFERROR(A1, 0)")
+        s.set("D1", "=IFERROR(D1, 0)")
+        self.assertEqual(s.get("C1"), "#CYCLE!")
+        self.assertEqual(s.get("D1"), "#CYCLE!")
+        s.set("B1", "=1/0")
+        self.assertEqual(s.get("C1"), 0)
+
+    def test_countif_sumif(self):
+        c = dict(A1="1", A2="5", A3="x", A4="X", A5="=TRUE", A6="=1/0",
+                 A7="10", B1="1", B2="2", B3="3", B4="4", B5="5", B6="6",
+                 B7="=1/0")
+        self.assertEqual(ev('=COUNTIF(A1:A8, ">2")', **c), 2)
+        self.assertEqual(ev('=COUNTIF(A1:A8, 5)', **c), 1)
+        self.assertEqual(ev('=COUNTIF(A1:A8, "5")', **c), 1)
+        self.assertEqual(ev('=COUNTIF(A1:A8, "x")', **c), 2)
+        self.assertEqual(ev('=COUNTIF(A1:A8, "<>5")', **c), 4)
+        self.assertEqual(ev('=COUNTIF(A1:A8, "<>x")', **c), 3)
+        self.assertEqual(ev('=COUNTIF(A1:A8, "<=5")', **c), 2)
+        self.assertEqual(ev('=COUNTIF(A1:A8, ">=w")', **c), 2)
+        self.assertEqual(ev('=COUNTIF(A1:A8, "=1")', **c), 1)
+        self.assertEqual(ev('=COUNTIF(A1:A8, TRUE)', **c), 0)
+        self.assertEqual(ev('=COUNTIF(A1:A8, 1/0)', **c), "#DIV/0!")
+        self.assertEqual(ev('=COUNTIF(A1:A8)', **c), "#VALUE!")
+        self.assertEqual(ev('=COUNTIF(5, 5)', **c), "#VALUE!")
+        self.assertEqual(ev('=SUMIF(A1:A5, ">2")', **c), 5)
+        self.assertEqual(ev('=SUMIF(A1:A5, "x", B1:B5)', **c), 7)
+        self.assertEqual(ev('=SUMIF(A1:A6, "<>x", B1:B6)', **c), 3)
+        self.assertEqual(ev('=SUMIF(A1:A7, ">5", B1:B7)', **c), "#DIV/0!")
+        self.assertEqual(ev('=SUMIF(A1:A5, "x", B1:B4)', **c), "#VALUE!")
+        self.assertEqual(ev('=SUMIF(A1:A5, "x", B2:B6)', **c), 9)
+        self.assertEqual(ev('=SUMIF(A1:A5)', **c), "#VALUE!")
+        self.assertEqual(ev('=SUMIF(A1:A5, 1, B1:B5, 1)', **c), "#VALUE!")
+        self.assertEqual(ev('=sumif(B1:B6, ">"&A2)', **c), 6)
+        s = Sheet()
+        s.define_name("r", "A1:A3")
+        s.set("A1", "4")
+        s.set("B1", "=COUNTIF(r, 4)+SUMIF(r, 4)")
+        self.assertEqual(s.get("B1"), 5)
+        s.set("A2", "4")
+        self.assertEqual(s.get("B1"), 10)
+
+    def test_big_sparse(self):
+        s = Sheet()
+        s.set("A1", "3")
+        s.set("A50000", "4")
+        s.set("B50000", "x")
+        s.set("C1", '=SUMIF(A1:A60000, ">0")')
+        s.set("C2", '=SUMIF(B1:B60000, "x", A1:A60000)')
+        self.assertEqual(s.get("C1"), 7)
+        self.assertEqual(s.get("C2"), 4)
+        s.set("A50000", "10")
+        self.assertEqual(s.get("C2"), 10)
+
+
+if __name__ == "__main__":
+    unittest.main()

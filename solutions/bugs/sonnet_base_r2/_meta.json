@@ -1,0 +1,66 @@
+{
+ "task": "bugs",
+ "arm": "sonnet_base",
+ "model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "rep": 2,
+ "harness": null,
+ "wall_s": 289.7,
+ "timed_out": false,
+ "total_cost_usd": 0.24680172,
+ "num_turns": 32,
+ "is_error": false,
+ "duration_ms": 110989,
+ "final_text": "I fixed every disagreement with `SPEC.md` that I found in `ledgerly/`, keeping public signatures unchanged and using only the standard library.\n\n| File | Fixed |\n|---|---|\n| `money.py` | Rounding is now half away from zero. Leftover cents go to the first parts, including for negative totals. |\n| `catalog.py` | Tier boundaries are now inclusive. |\n| `invoice.py` | Invoices no longer share line lists. \"3 for 2\" counts snack units across all lines and frees the cheapest. Percentage discounts compound. |\n| `billing.py` | Proration now counts the start date. |\n| `ledger.py` | A reused key has no effect, even with a different account. Refunds are capped at what remains. The end of a date range is excluded. |\n| `loyalty.py` | Points expire on day 365 and the oldest are redeemed first. A failed redemption consumes nothing. The tier window excludes its start date, and 29 February maps to 28 February. |\n| `report.py` | Ties sort by name ascending. CSV fields containing line breaks are now quoted. |\n\n**How I checked it:** I wrote a script of assertions against the spec's rules and examples, and it passed. It is outside the project, at `<home>\\AppData\\Local\\Temp\\claude\\3d2d2aaec7893e9b\\b3cea879-c518-4d2f-bcc9-a80ca7a16bba\\scratchpad\\check_spec.py`. The directory had no existing tests.\n\n**Judgement calls to confirm** (the spec doesn't settle these):\n- **Negative redemption:** `Wallet.redeem` now raises `ValueError` for negative points. Before, a negative value could add points to the wallet. This is my addition.\n- **Fully refunded transaction:** another refund with a new key still raises `ValueError`, as before, rather than recording a zero refund.\n- **Future-dated awards:** `available()` and `redeem()` still count points dated after `today`.\n- **Snack promotion with tiers:** each unit is valued at its own line's tier price, so quantities are not combined across lines to reach a tier.",
+ "usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1032,
+   "outputTokens": 18,
+   "cacheReadInputTokens": 652,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00011872,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-6": {
+   "inputTokens": 12,
+   "outputTokens": 9004,
+   "cacheReadInputTokens": 319190,
+   "cacheCreationInputTokens": 31175,
+   "webSearchRequests": 0,
+   "costUSD": 0.24668299999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1884,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31175,
+   "canonicalModel": "claude-sonnet-5-6",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "grade": {
+  "categories": {
+   "bug": [
+    18,
+    18
+   ],
+   "reg": [
+    17,
+    17
+   ]
+  },
+  "failed": [],
+  "total": [
+   35,
+   35
+  ]
+ }
+}

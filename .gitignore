@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+hg_runs/
+*.docx

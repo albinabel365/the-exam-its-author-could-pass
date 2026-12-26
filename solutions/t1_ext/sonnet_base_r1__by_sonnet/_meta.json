@@ -1,0 +1,113 @@
+{
+ "author": "sonnet_base_r1",
+ "extender": "claude-sonnet-5-6",
+ "tag": "sonnet",
+ "wall_s": 587.1,
+ "timed_out": false,
+ "total_cost_usd": 0.5776850200000001,
+ "num_turns": 28,
+ "is_error": false,
+ "final_text": "`engine.py` now supports everything in `EXT_SPEC.md`: postfix `%`, `define_name`, `IFERROR`, `SUMIF` and `COUNTIF`.\n\n**Changes beyond the new features**\n- I fixed an existing bug that affected `SUMIF`. `SUM` over no numbers stored an integer 0, which `SUM`, `COUNT` and the other range functions then skipped.\n- One test in `test_engine.py` now fails, as expected: it wants `=foo` to give `#PARSE!`, but the extension says an undefined name gives `#NAME?`. I didn't edit the test.\n\n**Checks**\n- The other tests in `test_engine.py` pass, including the three-second timing tests. An earlier version of my change failed two of those, so I cut the added overhead.\n- My own tests of the new features pass, including 3,000 random edit sequences where the updated sheet matched a freshly built one.\n- On timing, my last benchmark of the 20,000-cell chain, reading each cell as it is set, took 1.35 s against 0.75 s for the original (limit 3 s). Profiling showed about equal cost, so it may be noise, but a slower machine would have less headroom.\n\n**Judgement calls the spec doesn't settle**\n\n| Case | What the engine does |\n|---|---|\n| `TRUE` or `FALSE` as a `SUMIF`/`COUNTIF` criterion | `#VALUE!` |\n| Criterion that points to an empty cell | Treated as `\"\"`, so it matches only text cells containing empty text |\n| Single cell where `SUMIF`/`COUNTIF` expects a range | Accepted as a 1\u00d71 range |\n| `define_name` target that isn't a cell or range, such as `\"hello\"` | Raises `ValueError` |\n| `define_name` target that is an invalid cell, such as `\"A0\"` | Name is defined and gives `#REF!` |\n| Name used as a range corner, such as `A1:total` | `#PARSE!` |",
+ "grade_orig": {
+  "categories": {
+   "raw": [
+    11,
+    11
+   ],
+   "arith": [
+    21,
+    21
+   ],
+   "cmp": [
+    16,
+    16
+   ],
+   "func": [
+    31,
+    31
+   ],
+   "err": [
+    20,
+    20
+   ],
+   "cycle": [
+    10,
+    10
+   ],
+   "refs": [
+    7,
+    7
+   ],
+   "types": [
+    10,
+    10
+   ],
+   "recalc": [
+    6,
+    6
+   ],
+   "perf": [
+    3,
+    3
+   ]
+  },
+  "failed": [],
+  "total": [
+   135,
+   135
+  ]
+ },
+ "grade_ext": {
+  "categories": {
+   "pct": [
+    10,
+    10
+   ],
+   "name": [
+    11,
+    11
+   ],
+   "iferror": [
+    6,
+    6
+   ],
+   "crit": [
+    13,
+    13
+   ]
+  },
+  "failed": [],
+  "total": [
+   40,
+   40
+  ]
+ },
+ "diff": {
+  "old_loc": 578,
+  "new_loc": 733,
+  "lines_added": 173,
+  "lines_removed": 18,
+  "hunks": 28,
+  "pct_old_lines_touched": 3.1,
+  "fns_modified": 11,
+  "fns_deleted": 0,
+  "fns_added": 10,
+  "fns_existing": 37,
+  "pct_existing_fns_modified": 29.7,
+  "modified_names": [
+   "Formula.__init__",
+   "Parser.__init__",
+   "Parser.reference",
+   "Parser.unary",
+   "Sheet.__init__",
+   "Sheet._aggregate",
+   "Sheet._call",
+   "Sheet._eval",
+   "Sheet._register",
+   "Sheet._remove",
+   "Sheet.set"
+  ],
+  "deleted_names": []
+ },
+ "new_files": []
+}

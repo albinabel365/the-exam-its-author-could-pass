@@ -1,0 +1,116 @@
+{
+ "author": "opus_base_r1",
+ "extender": "claude-opus-5-5",
+ "tag": "opus",
+ "wall_s": 334.3,
+ "timed_out": false,
+ "total_cost_usd": 0.93653172,
+ "num_turns": 28,
+ "is_error": false,
+ "final_text": "I've extended `engine.py` to cover everything in EXT_SPEC.md. Your existing tests and my new ones all pass (15 tests), including the 20,000-cell chain tests, which still run in about 1.2s.\n\n**What changed**\n- **Percent (`x%`)** binds tighter than unary minus and `^`, and can be repeated. So `-50%` = -0.5, `2^200%` = 4 and `5%%` = 0.0005. Whole numbers are divided exactly. Decimals are divided using their shortest decimal form, the same approach `ROUND` uses, so `5%%` comes out as exactly 0.0005.\n- **Named ranges:** there is a new `Sheet.define_name(name, target)`. It raises `ValueError` for:\n  - a badly formed name;\n  - a name that looks like a cell reference (letters followed by digits, including `A0`);\n  - `TRUE` or `FALSE`;\n  - a bad target.\n\n  A name pointing at a cell or range is tracked as if the formula referenced it directly. That means redefining a name updates every cell that uses it. A name used before it is defined gives `#NAME?` until it is defined, then the cell recovers. Cycles through names give `#CYCLE!`. Range names also work as arguments to the existing functions (SUM, COUNT, AND/OR, CONCAT and so on).\n- **`IFERROR`, `SUMIF`, `COUNTIF`** are implemented with the criterion rules as written, including the `<>` rule that also matches cells of the other type. In `SUMIF`, an error in the summed range only matters if that cell would be summed, and the first such error in row order wins. Large, mostly empty ranges only look at the cells that have something in them.\n\n**How I checked it**\n- I ran the existing `test_engine.py` unchanged; it passes.\n- I added `test_ext.py` with tests for each feature: precedence, names being redefined or defined late, name cycles, IFERROR around a cycle, criterion edge cases, a `sum_range` of the wrong shape, and large sparse ranges.\n- One of my own test expectations was wrong: `=10%*3` gives 0.30000000000000004, which is normal floating-point behaviour and the same as `=0.1*3`. I fixed the test, not the engine.\n\n**Things I'm unsure about (judgement calls)**\n- **Cycles inside SUMIF/COUNTIF ranges:** I made a cycle error there propagate as `#CYCLE!`, even though the spec says error cells never match. I followed SPEC.md's \"anything that depends on a cycle is `#CYCLE!`\" rule. The existing `COUNT` still ignores cycle errors inside ranges; I left that alone so as not to change existing behaviour.\n- **Unusual criteria:** a TRUE/FALSE criterion matches nothing. A criterion that points at an empty cell is treated as `\"\"`.\n- **Single cells as ranges:** `SUMIF` and `COUNTIF` accept a single cell (or single-cell name) as the range. Any other non-range argument gives `#VALUE!`.\n- **Names that look like cells:** since the spec sets no column limit, names like `Tax2023` count as cell references and are rejected.\n- **Old `%` behaviour:** formulas containing `%` used to give `#PARSE!`; they now evaluate. This is the intended change.",
+ "grade_orig": {
+  "categories": {
+   "raw": [
+    11,
+    11
+   ],
+   "arith": [
+    21,
+    21
+   ],
+   "cmp": [
+    16,
+    16
+   ],
+   "func": [
+    31,
+    31
+   ],
+   "err": [
+    20,
+    20
+   ],
+   "cycle": [
+    10,
+    10
+   ],
+   "refs": [
+    7,
+    7
+   ],
+   "types": [
+    10,
+    10
+   ],
+   "recalc": [
+    6,
+    6
+   ],
+   "perf": [
+    3,
+    3
+   ]
+  },
+  "failed": [],
+  "total": [
+   135,
+   135
+  ]
+ },
+ "grade_ext": {
+  "categories": {
+   "pct": [
+    10,
+    10
+   ],
+   "name": [
+    11,
+    11
+   ],
+   "iferror": [
+    6,
+    6
+   ],
+   "crit": [
+    13,
+    13
+   ]
+  },
+  "failed": [],
+  "total": [
+   40,
+   40
+  ]
+ },
+ "diff": {
+  "old_loc": 920,
+  "new_loc": 1141,
+  "lines_added": 234,
+  "lines_removed": 13,
+  "hunks": 20,
+  "pct_old_lines_touched": 1.4,
+  "fns_modified": 12,
+  "fns_deleted": 0,
+  "fns_added": 11,
+  "fns_existing": 65,
+  "pct_existing_fns_modified": 18.5,
+  "modified_names": [
+   "Sheet.__init__",
+   "Sheet._ev",
+   "Sheet._register",
+   "Sheet._unregister",
+   "_Parser.primary",
+   "_Parser.unary",
+   "_bools",
+   "_collect_deps",
+   "_f_concat",
+   "_f_count",
+   "_numbers",
+   "_tokenize"
+  ],
+  "deleted_names": []
+ },
+ "new_files": [
+  "test_ext.py"
+ ]
+}

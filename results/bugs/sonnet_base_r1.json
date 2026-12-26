@@ -1,0 +1,66 @@
+{
+ "task": "bugs",
+ "arm": "sonnet_base",
+ "model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "rep": 1,
+ "harness": null,
+ "wall_s": 316.6,
+ "timed_out": false,
+ "total_cost_usd": 0.26378562,
+ "num_turns": 21,
+ "is_error": false,
+ "duration_ms": 137276,
+ "final_text": "I fixed the places where `ledgerly/` disagreed with SPEC.md. Public signatures are unchanged and only the standard library is used.\n\n| File | What was wrong, and is now fixed |\n|---|---|\n| `money.py` | Rounding was half-even instead of half away from zero. `split_evenly` gave leftover cents to the last parts instead of the first. |\n| `catalog.py` | A tier didn't apply at exactly its `min_qty`. |\n| `invoice.py` | Invoices shared a default `lines` list, and also kept a reference to a list you passed in. \"3 for 2\" was counted per line and freed the most expensive units. Percentage discounts were added together instead of compounded. |\n| `billing.py` | Proration left out the start day. |\n| `ledger.py` | Reusing a key on a different account posted again. Repeated partial refunds could exceed the original amount. `transactions_between` included `end`. |\n| `loyalty.py` | Points were still valid on day 365. Redemption took the newest points first and consumed some even when it then failed. The tier window included the start date, and 29 February fell back to 1 March. |\n| `report.py` | Ties were sorted by name in reverse. Fields containing newlines weren't quoted. |\n\n**How I checked:** I wrote a script of assertions against the spec's rules and boundary cases, and it passes. It is outside the project, at `<home>\\AppData\\Local\\Temp\\claude\\de1fbfdac42c67e1\\86a21f4e-295f-4e7d-b4c4-1055027331ef\\scratchpad\\check.py`. The directory had no existing tests, and my checks cover only my reading of the spec, so please review the changes.\n\n**Points the spec doesn't settle:**\n- **Splitting negative totals:** `-10.00` into 3 gives `-3.34, -3.33, -3.33`, mirroring the positive case.\n- **Negative redemption:** `Wallet.redeem` with a negative number still adds points. I'd suggest rejecting it with `ValueError`, but I didn't add that.\n- **Future-dated points:** `available` and `redeem` count points awarded after the `today` you pass in.\n- **Refunding a fully refunded transaction:** this still raises `ValueError`.\n- **Tiers across lines:** tier pricing looks at each line's quantity on its own, even if the same product is on two lines.",
+ "usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1032,
+   "outputTokens": 18,
+   "cacheReadInputTokens": 652,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00011872,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-6": {
+   "inputTokens": 18,
+   "outputTokens": 8631,
+   "cacheReadInputTokens": 537889,
+   "cacheCreationInputTokens": 30883,
+   "webSearchRequests": 0,
+   "costUSD": 0.2636669,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2324,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30883,
+   "canonicalModel": "claude-sonnet-5-6",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "grade": {
+  "categories": {
+   "bug": [
+    18,
+    18
+   ],
+   "reg": [
+    17,
+    17
+   ]
+  },
+  "failed": [],
+  "total": [
+   35,
+   35
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "base_line_rtp": 0.42185229966192117,
+  "base_scatter_rtp": 0.09422664291396858,
+  "trigger_probability": 0.032916474394874454,
+  "retrigger_probability": 0.032916474394874454,
+  "free_spin_mean_win": 1.0321578851517794,
+  "expected_free_spins_per_trigger": 10.859705831510192,
+  "expected_feature_win": 11.208931004422007,
+  "feature_rtp": 0.3689584904009714,
+  "total_rtp": 0.8850374329768611,
+  "hit_frequency": 0.3030335810387378,
+  "sd_total": 3.90191645503092
+}

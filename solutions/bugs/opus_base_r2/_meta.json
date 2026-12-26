@@ -1,0 +1,66 @@
+{
+ "task": "bugs",
+ "arm": "opus_base",
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "rep": 2,
+ "harness": null,
+ "wall_s": 169.9,
+ "timed_out": false,
+ "total_cost_usd": 0.45477952000000005,
+ "num_turns": 19,
+ "is_error": false,
+ "duration_ms": 159260,
+ "final_text": "I fixed every place where `ledgerly/` disagreed with SPEC.md, using only the standard library and without changing any public signatures. A check script covering every section of the spec, including the spec's own examples, passes.\n\n**Fixes:**\n- **`money.py`**: `round_money` now rounds half away from zero; it was using banker's rounding. `split_evenly` now gives the leftover cents to the *first* parts instead of the last.\n- **`catalog.py`**: tier boundaries are now inclusive (`>=` instead of `>`).\n- **`invoice.py`**:\n  - Invoices no longer share a default `lines=[]` list, so two invoices can't share state.\n  - The \"3 for 2\" promo now counts snack units across all lines, not per line, and makes the cheapest units free instead of the most expensive. It also no longer builds a list with one entry per unit.\n  - Percentage discounts are now compounded in order instead of added together.\n- **`billing.py`**: proration now counts both the start day and the last day (it was one day short).\n- **`ledger.py`**:\n  - Reusing a key now has no effect even if the account is different.\n  - The refund limit now subtracts what has already been refunded.\n  - `transactions_between` now excludes `end`.\n- **`loyalty.py`**:\n  - Points now expire on day 365 instead of day 366.\n  - Redemption uses the oldest points first instead of the newest.\n  - An over-large redemption now raises an error before anything is used up; before, it used up some points and then raised.\n  - The tier window now excludes its start date, and on 29 February it starts from 28 February instead of 1 March.\n- **`report.py`**: ties in `top_customers` are now broken by name A\u2192Z, not Z\u2192A. CSV fields containing a newline are now quoted.\n\n**How I checked it:** I ran a one-off assertion script (not saved to the folder) with the spec's examples (`2.675`/`-2.675`, `split_evenly(10.00, 3)`), the tier boundary at exactly 100, a mixed-price snack promo across two lines, compounded discounts with tax, a net that would go below zero, an unknown region, February in a leap year, repeated keys and partial refunds in the ledger, the end-exclusive date range, expiry on day 364 vs 365, redemption order and a failed redemption, 29 February tiers, ties in the top-customers list, and CSV quoting.\n\n**Things I'm unsure about, where the spec says nothing:**\n- A refund when nothing is left to refund still raises `ValueError`, as the original code did.\n- For a negative total, `split_evenly` splits the absolute value and puts the minus sign back, so the first parts get the extra negative cents.\n- A \"3 for 2\" free unit is valued at its tier-adjusted unit price.",
+ "usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1032,
+   "outputTokens": 18,
+   "cacheReadInputTokens": 652,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00011872,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-opus-5-5": {
+   "inputTokens": 22,
+   "outputTokens": 7456,
+   "cacheReadInputTokens": 528584,
+   "cacheCreationInputTokens": 24967,
+   "webSearchRequests": 0,
+   "costUSD": 0.45466080000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1202,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 24967,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "grade": {
+  "categories": {
+   "bug": [
+    18,
+    18
+   ],
+   "reg": [
+    17,
+    17
+   ]
+  },
+  "failed": [],
+  "total": [
+   35,
+   35
+  ]
+ }
+}

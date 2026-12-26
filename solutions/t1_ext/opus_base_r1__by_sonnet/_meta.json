@@ -1,0 +1,113 @@
+{
+ "author": "opus_base_r1",
+ "extender": "claude-sonnet-5-6",
+ "tag": "sonnet",
+ "wall_s": 373.1,
+ "timed_out": false,
+ "total_cost_usd": 0.6463089200000001,
+ "num_turns": 16,
+ "is_error": false,
+ "final_text": "`engine.py` now supports everything in `EXT_SPEC.md`: the postfix `%`, named ranges through `define_name`, `IFERROR`, `SUMIF` and `COUNTIF`. I added tests in `test_ext.py`, and they pass along with the existing `test_engine.py` (24 in total).\n\n**What changed**\n- `%` is handled in the tokenizer and parser.\n- Cells that use a name are tracked, so defining or redefining it updates them.\n- When `IFERROR` catches an error, it also checks the references the error stopped it from reading. This way `IFERROR(1/0+B1, 0)` still gives `#CYCLE!` if `B1` leads back to the cell.\n- One small fix: a formula such as `=\u00e9` or `=\u00b2` looked like it would crash the original; it now gives `#PARSE!`.\n\n**How I checked it**\n- On 4,000 random edit sequences using only old features, the new engine gave the same values as the original.\n- I also compared incrementally updated sheets with freshly built ones using the new features. This turned up the problem below.\n\n**A cycle bug you should know about (already in the original, not fixed)**\n\n`SPEC.md` says every cell on a cycle is `#CYCLE!`, but that does not always happen:\n- `A1: =1/0+A1` gives `#DIV/0!`.\n- With `A1: =COUNT(A1:B2)` and `B1: =COUNT(A1:A3)`, `B1` is `0` if you read `A1` first and `#CYCLE!` if you read `B1` first.\n\nThe new features inherit this: a cell in such a cycle, or one using `IFERROR` on it, can show a different value depending on read order. Fixing it means reworking cycle detection, which would change some existing results, so I left it. It also raises a question about whether a reference in an untaken `IF` branch counts toward a cycle (today it doesn't). I can do that rework if you like, and I'd recommend it if cycle handling will be tested closely.\n\n**Choices I made where the spec is silent (please check)**\n- A `TRUE`/`FALSE` or empty-cell criterion in `SUMIF`/`COUNTIF` matches nothing.\n- A single cell is accepted as a range there.\n- A cycle cell anywhere in their ranges gives `#CYCLE!`.\n- `define_name` also raises `ValueError` for `A0`-style names and invalid targets.\n- Names are limited to ASCII letters, digits and `_`.",
+ "grade_orig": {
+  "categories": {
+   "raw": [
+    11,
+    11
+   ],
+   "arith": [
+    21,
+    21
+   ],
+   "cmp": [
+    16,
+    16
+   ],
+   "func": [
+    31,
+    31
+   ],
+   "err": [
+    20,
+    20
+   ],
+   "cycle": [
+    10,
+    10
+   ],
+   "refs": [
+    7,
+    7
+   ],
+   "types": [
+    10,
+    10
+   ],
+   "recalc": [
+    6,
+    6
+   ],
+   "perf": [
+    3,
+    3
+   ]
+  },
+  "failed": [],
+  "total": [
+   135,
+   135
+  ]
+ },
+ "grade_ext": {
+  "categories": {
+   "pct": [
+    10,
+    10
+   ],
+   "name": [
+    11,
+    11
+   ],
+   "iferror": [
+    6,
+    6
+   ],
+   "crit": [
+    13,
+    13
+   ]
+  },
+  "failed": [],
+  "total": [
+   40,
+   40
+  ]
+ },
+ "diff": {
+  "old_loc": 920,
+  "new_loc": 1123,
+  "lines_added": 232,
+  "lines_removed": 29,
+  "hunks": 26,
+  "pct_old_lines_touched": 3.2,
+  "fns_modified": 9,
+  "fns_deleted": 0,
+  "fns_added": 12,
+  "fns_existing": 65,
+  "pct_existing_fns_modified": 13.8,
+  "modified_names": [
+   "Sheet.__init__",
+   "Sheet._ev",
+   "Sheet._eval_cell",
+   "Sheet._range_values",
+   "Sheet._register",
+   "Sheet._unregister",
+   "_Parser.unary",
+   "_collect_deps",
+   "_tokenize"
+  ],
+  "deleted_names": []
+ },
+ "new_files": [
+  "test_ext.py"
+ ]
+}

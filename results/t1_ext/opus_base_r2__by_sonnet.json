@@ -1,0 +1,109 @@
+{
+ "author": "opus_base_r2",
+ "extender": "claude-sonnet-5-6",
+ "tag": "sonnet",
+ "wall_s": 236.8,
+ "timed_out": false,
+ "total_cost_usd": 0.53257352,
+ "num_turns": 16,
+ "is_error": false,
+ "final_text": "`engine.py` now supports everything in `EXT_SPEC.md`: postfix `%`, `define_name` (including recovery, redefinition and cycles through names), `IFERROR`, `SUMIF` and `COUNTIF`. I also added tests for these to `test_engine.py`.\n\n**How I checked it**\n- All 11 tests pass, both the original ones and the new ones.\n- On 100,000 reads from random formulas using the original features, the new and original engines gave identical values and types.\n- After random edits and name redefinitions, the updated sheets matched sheets built from scratch.\n- A 20,000-cell chain through named references, including updates, took 1.75 s.\n\n**Judgement calls the spec doesn't settle**\n- **Errors can hide a cycle:** evaluation still stops at the first error, so `=IFERROR(1/0+A1, 5)` typed into `A1` gives `5`, not `#CYCLE!`. The original engine already treated `=1/0+A1` this way (it gives `#DIV/0!`), but if any written reference should count as a cycle, this needs changing.\n- **`SUMIF` and cycles:** it reads the whole `sum_range`, so a cycle in a cell that doesn't match still gives `#CYCLE!`. Ordinary errors in unmatched cells are ignored, as the spec says.\n- **Unusual criteria:** `TRUE` or `FALSE` as a criterion matches nothing. A reference to an empty cell is treated as empty text.\n- **Bad name targets:** `define_name` raises `ValueError` for a target such as `A0` or `A1:`. The spec only requires that for bad names.",
+ "grade_orig": {
+  "categories": {
+   "raw": [
+    11,
+    11
+   ],
+   "arith": [
+    21,
+    21
+   ],
+   "cmp": [
+    16,
+    16
+   ],
+   "func": [
+    31,
+    31
+   ],
+   "err": [
+    20,
+    20
+   ],
+   "cycle": [
+    10,
+    10
+   ],
+   "refs": [
+    7,
+    7
+   ],
+   "types": [
+    10,
+    10
+   ],
+   "recalc": [
+    6,
+    6
+   ],
+   "perf": [
+    3,
+    3
+   ]
+  },
+  "failed": [],
+  "total": [
+   135,
+   135
+  ]
+ },
+ "grade_ext": {
+  "categories": {
+   "pct": [
+    10,
+    10
+   ],
+   "name": [
+    11,
+    11
+   ],
+   "iferror": [
+    6,
+    6
+   ],
+   "crit": [
+    13,
+    13
+   ]
+  },
+  "failed": [],
+  "total": [
+   40,
+   40
+  ]
+ },
+ "diff": {
+  "old_loc": 795,
+  "new_loc": 980,
+  "lines_added": 192,
+  "lines_removed": 7,
+  "hunks": 19,
+  "pct_old_lines_touched": 0.9,
+  "fns_modified": 7,
+  "fns_deleted": 0,
+  "fns_added": 11,
+  "fns_existing": 46,
+  "pct_existing_fns_modified": 15.2,
+  "modified_names": [
+   "Sheet.__init__",
+   "Sheet._call",
+   "Sheet._collect",
+   "Sheet._compute",
+   "Sheet._ev",
+   "_Parser.primary",
+   "_Parser.unary"
+  ],
+  "deleted_names": []
+ },
+ "new_files": []
+}

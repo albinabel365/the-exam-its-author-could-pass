@@ -1,0 +1,66 @@
+{
+ "task": "bugs",
+ "arm": "opus_base",
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "rep": 1,
+ "harness": null,
+ "wall_s": 183.7,
+ "timed_out": false,
+ "total_cost_usd": 0.5092641,
+ "num_turns": 23,
+ "is_error": false,
+ "duration_ms": 175113,
+ "final_text": "I found and fixed 17 places where the code in `ledgerly/` didn't match SPEC.md. A check script based on the spec's examples now passes. No public signatures changed and I used only the standard library.\n\n**Fixes:**\n- **`money.py`**\n  - `round_money` now rounds half away from zero; it was using banker's rounding, which turned `2.675` into `2.67`.\n  - `split_evenly` now gives the leftover cents to the first parts instead of the last.\n- **`catalog.py`**: tier boundaries are now inclusive (`>=` instead of `>`), so a `(100, 4.00)` tier applies at quantity 100.\n- **`invoice.py`**\n  - `Invoice` no longer uses a shared mutable default for `lines`, so two invoices no longer share state.\n  - The 3-for-2 promo now counts snack units across all lines together and makes the cheapest units free. It used to count each line separately and make the most expensive units free.\n  - Several percentage discounts are now compounded in order instead of added together.\n- **`billing.py`**: proration now counts both the start date and the month end (it was one day short).\n- **`ledger.py`**\n  - Reusing a key now has no effect even when the account is different.\n  - The refund cap now subtracts what has already been refunded, so total refunds can't exceed the original amount.\n  - `transactions_between` now excludes the end time.\n- **`loyalty.py`**\n  - Points are gone on day 365 (previously still valid that day).\n  - Redemption takes the oldest points first, not the newest.\n  - Asking for more points than are available now fails before anything is consumed (before, it partly consumed them and then failed).\n  - For a 29 February date, the year-earlier date is now 28 February instead of 1 March.\n  - The tier window now excludes its start date.\n- **`report.py`**\n  - Ties in `top_customers` are now broken by name A to Z (the code sorted names Z to A).\n  - CSV fields containing a newline (`\\n` or `\\r`) are now quoted.\n\n**How I checked:** I wrote a script with assertions for every rule in the spec, including its worked examples and the edge cases above, and ran it against the fixed package. It printed `ok`. The script is at `<home>\\AppData\\Local\\Temp\\claude\\180cde4391328296\\4115a0a2-a9ce-4462-a99a-9b467ecef742\\scratchpad\\chk.py`. The package had no tests of its own.\n\n**Things I'm unsure about:**\n- When a refund is requested after the full amount has already been refunded, the code raises `ValueError`. The spec doesn't say what should happen in that case, so I left it as it was.\n- I didn't test `split_evenly` with negative totals, since the spec doesn't mention them.",
+ "usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1032,
+   "outputTokens": 18,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 652,
+   "webSearchRequests": 0,
+   "costUSD": 0.0001937,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 652,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-opus-5-5": {
+   "inputTokens": 28,
+   "outputTokens": 8248,
+   "cacheReadInputTokens": 686272,
+   "cacheCreationInputTokens": 25843,
+   "webSearchRequests": 0,
+   "costUSD": 0.5090704,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 855,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 25843,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "grade": {
+  "categories": {
+   "bug": [
+    18,
+    18
+   ],
+   "reg": [
+    17,
+    17
+   ]
+  },
+  "failed": [],
+  "total": [
+   35,
+   35
+  ]
+ }
+}
